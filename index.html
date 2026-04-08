@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lilo Study Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090712;
+      --panel: rgba(18, 16, 34, 0.84);
+      --panel-strong: rgba(26, 22, 49, 0.94);
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #f5f3ff;
+      --muted: #b5afc9;
+      --accent: #a855f7;
+      --accent-2: #ff5ea8;
+      --accent-3: #22d3ee;
+      --good: #46e6a6;
+      --warn: #ffd166;
+      --danger: #ff6b6b;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(168, 85, 247, 0.22), transparent 26%),
+        radial-gradient(circle at 15% 20%, rgba(255, 94, 168, 0.2), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(34, 211, 238, 0.12), transparent 28%),
+        linear-gradient(180deg, #07060f 0%, #0a0915 100%);
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: auto;
+      width: 28rem;
+      height: 28rem;
+      border-radius: 50%;
+      filter: blur(60px);
+      opacity: 0.2;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      background: #a855f7;
+      top: -8rem;
+      right: -8rem;
+    }
+
+    body::after {
+      background: #ff5ea8;
+      bottom: -10rem;
+      left: -10rem;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 8px 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.95), rgba(255, 94, 168, 0.92));
+      box-shadow: 0 14px 34px rgba(168, 85, 247, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex: none;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.35rem, 2vw, 1.85rem);
+      letter-spacing: 0.2px;
+    }
+
+    .brand-copy p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(26, 22, 49, 0.96), rgba(16, 14, 31, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent 35%);
+      pointer-events: none;
+    }
+
+    .accordion {
+      padding: 0;
+    }
+
+    .accordion > summary {
+      position: relative;
+      z-index: 1;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 22px;
+      cursor: pointer;
+      user-select: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .accordion-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .accordion-hint {
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .accordion-icon {
+      transition: transform 0.22s ease;
+      opacity: 0.9;
+    }
+
+    .accordion[open] .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-content {
+      position: relative;
+      z-index: 1;
+      padding: 0 22px 22px;
+    }
+
+    .secondary-actions {
+      width: min(100%, 420px);
+      display: grid;
+      gap: 10px;
+    }
+
+    .challenge-btn {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-inline-start: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f6edff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .honor-pill {
+      background: rgba(70, 230, 166, 0.12);
+      border-color: rgba(70, 230, 166, 0.24);
+      color: #d9ffe8;
+    }
+
+    .save-note {
+      color: #d7fbe7;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .timer-card {
+      min-height: 100%;
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255,255,255,0.03);
+      color: #d7cff5;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .timer-wrap {
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .timer-ring {
+      width: min(280px, 74vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(12,10,24,0.96) 0 55%, transparent 56%),
+        conic-gradient(from 180deg, var(--accent) var(--progress, 0%), rgba(255,255,255,0.08) 0);
+      box-shadow:
+        inset 0 0 0 18px rgba(255, 255, 255, 0.02),
+        0 0 0 1px rgba(255, 255, 255, 0.05),
+        0 20px 60px rgba(168, 85, 247, 0.14);
+      position: relative;
+    }
+
+    .timer-ring::before {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.05);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0));
+    }
+
+    .timer-inner {
+      position: relative;
+      z-index: 1;
+      width: 74%;
+      border-radius: 50%;
+      padding: 24px 18px;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.04), transparent 56%),
+        rgba(10, 9, 19, 0.88);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: grid;
+      place-items: center;
+      gap: 10px;
+    }
+
+    .time {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.5rem, 8vw, 4.4rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+
+    .subtime {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      width: min(100%, 420px);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+      color: white;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 16px 30px rgba(255, 94, 168, 0.18);
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: rgba(255, 107, 107, 0.14);
+      border: 1px solid rgba(255, 107, 107, 0.22);
+      color: #ffd6d6;
+    }
+
+    .side-stack {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .motivation {
+      padding: 22px;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top right, rgba(255, 94, 168, 0.16), transparent 35%),
+        linear-gradient(180deg, rgba(30, 25, 57, 0.95), rgba(14, 12, 26, 0.95));
+    }
+
+    .motivation h2,
+    .leaderboard h2,
+    .actions h2 {
+      margin: 0 0 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+    }
+
+    .motivation p {
+      margin: 0;
+      color: #eee8ff;
+      font-size: 1.02rem;
+      line-height: 1.85;
+    }
+
+    .motivation .meta {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .leaderboard,
+    .actions {
+      padding: 22px;
+    }
+
+    .leaderboard table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+
+    .leaderboard thead th {
+      text-align: right;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .leaderboard tbody tr {
+      background: rgba(255,255,255,0.02);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: background 0.2s ease;
+    }
+
+    .leaderboard tbody tr:hover {
+      background: rgba(255,255,255,0.04);
+    }
+
+    .leaderboard td {
+      padding: 14px 12px;
+      font-size: 0.98rem;
+    }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.9), rgba(255, 94, 168, 0.88));
+      color: white;
+      flex: none;
+      box-shadow: 0 10px 24px rgba(168, 85, 247, 0.18);
+    }
+
+    .avatar.alt {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.82), rgba(168, 85, 247, 0.84));
+    }
+
+    .avatar.gold {
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.95), rgba(255, 94, 168, 0.82));
+      color: #1f1325;
+    }
+
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text);
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .you-row {
+      background: linear-gradient(90deg, rgba(168,85,247,0.18), rgba(255,94,168,0.12)) !important;
+    }
+
+    .you-row .rank-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+    }
+
+    .leaderboard .footnote {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .actions-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      padding: 14px 16px;
+      font: inherit;
+      outline: none;
+      min-width: 0;
+    }
+
+    .input-field::placeholder {
+      color: #8f88a8;
+    }
+
+    .input-field:focus {
+      border-color: rgba(255, 94, 168, 0.5);
+      box-shadow: 0 0 0 4px rgba(255, 94, 168, 0.12);
+    }
+
+    .quick-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .quick-pick {
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .quick-pick:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      inset-inline: 20px;
+      margin-inline: auto;
+      width: min(520px, calc(100% - 40px));
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(14, 12, 26, 0.92);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transform: translateY(140%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s ease, opacity 0.28s ease;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast strong {
+      color: #ffdfff;
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        width: min(100% - 16px, 100%);
+        padding-top: 12px;
+      }
+
+      .panel,
+      .leaderboard,
+      .actions,
+      .motivation {
+        padding: 18px;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+
+      .leaderboard table,
+      .leaderboard thead,
+      .leaderboard tbody,
+      .leaderboard th,
+      .leaderboard td,
+      .leaderboard tr {
+        display: block;
+      }
+
+      .leaderboard thead {
+        display: none;
+      }
+
+      .leaderboard tbody tr {
+        margin-bottom: 12px;
+        border-radius: 18px;
+        overflow: hidden;
+      }
+
+      .leaderboard td {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 14px;
+      }
+
+      .leaderboard td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      .player-cell {
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div class="brand-copy">
+          <h1>Student Lilo Tracker</h1>
+          <p>مؤقت دراسة + متصدرين + تحفيز، كل شيء في صفحة واحدة</p>
+        </div>
+      </div>
+      <div class="chip"><i data-lucide="moon-star"></i><span>Dark Mode مريح للعين</span></div>
+    </header>
+
+    <section class="hero">
+      <article class="card timer-card panel">
+        <span class="section-label"><i data-lucide="hourglass"></i> مؤقت Pomodoro</span>
+        <div class="timer-wrap">
+          <div class="timer-ring" id="timerRing" style="--progress: 0%;">
+            <div class="timer-inner">
+              <div class="time" id="timerDisplay">25:00</div>
+              <div class="subtime" id="timerStatus">جاهز للانطلاق</div>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn btn-primary" id="startBtn"><i data-lucide="play"></i> بدء</button>
+            <button class="btn btn-soft" id="pauseBtn"><i data-lucide="pause"></i> إيقاف</button>
+            <button class="btn btn-danger" id="resetBtn"><i data-lucide="rotate-ccw"></i> إعادة ضبط</button>
+          </div>
+          <div class="secondary-actions">
+            <button class="btn challenge-btn" id="quickChallengeBtn"><i data-lucide="zap"></i> تحدي سريع 15 دقيقة</button>
+          </div>
+        </div>
+      </article>
+
+      <aside class="side-stack">
+        <article class="card motivation">
+          <h2>رسالة التحفيز</h2>
+          <p id="motivationText">ذاكر شوي، وكل دقيقة بتفرق مع الوقت.</p>
+          <div class="meta">
+            <span class="chip"><i data-lucide="trophy"></i><span id="rankText">ترتيبك الحالي: 2</span></span>
+            <span class="chip"><i data-lucide="clock-3"></i><span id="hoursText">ساعاتك: 0.0</span></span>
+            <span class="chip honor-pill"><i data-lucide="badge-check"></i><span id="honorText">نقطة الشرف: 0</span></span>
+          </div>
+        </article>
+
+        <article class="card panel">
+          <div class="stats-grid">
+            <div class="stat">
+              <strong id="focusHours">0.0</strong>
+              <span>ساعة دراسة مسجلة لك</span>
+            </div>
+            <div class="stat">
+              <strong id="gapHours">--</strong>
+              <span>الفارق مع المتصدر</span>
+            </div>
+          </div>
+        </article>
+      </aside>
+    </section>
+
+    <section class="content-grid">
+      <details class="card accordion leaderboard">
+        <summary>
+          <span class="accordion-label"><i data-lucide="users-round"></i> عرض المتصدرين</span>
+          <span class="accordion-hint">Besties + الرتب</span>
+          <i class="accordion-icon" data-lucide="chevron-down"></i>
+        </summary>
+        <div class="accordion-content">
+          <table aria-label="Leaderboard table">
+            <thead>
+              <tr>
+                <th>الترتيب</th>
+                <th>الاسم</th>
+                <th>الساعات</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+          <div class="footnote">الترتيب يتحدث تلقائياً بعد إضافة الساعات أو تحديث الصفحة.</div>
+        </div>
+      </details>
+
+      <details class="card accordion actions">
+        <summary>
+          <span class="accordion-label"><i data-lucide="pencil-line"></i> أضف وقتاً</span>
+          <span class="accordion-hint">إدخال يدوي + أزرار سريعة</span>
+          <i class="accordion-icon" data-lucide="chevron-down"></i>
+        </summary>
+        <div class="accordion-content">
+          <div class="actions-grid">
+            <div>
+              <span class="section-label"><i data-lucide="plus-circle"></i> تحديث يدوي</span>
+              <div class="input-row">
+                <input class="input-field" id="hoursInput" type="number" min="0.25" step="0.25" placeholder="أدخل عدد الساعات، مثل 1.5" />
+                <button class="btn btn-primary" id="addHoursBtn"><i data-lucide="circle-plus"></i> إضافة</button>
+              </div>
+              <div class="quick-picks" aria-label="خيارات سريعة">
+                <button class="quick-pick" data-hours="0.25">+ 15 دقيقة</button>
+                <button class="quick-pick" data-hours="0.5">+ 30 دقيقة</button>
+                <button class="quick-pick" data-hours="1">+ 1 ساعة</button>
+              </div>
+            </div>
+            <div class="card" style="padding:16px; background: rgba(255,255,255,0.03);">
+              <div class="section-label" style="margin-bottom:10px;"><i data-lucide="shield-check"></i> الحفظ التلقائي</div>
+              <div style="color: var(--muted); line-height: 1.8; font-size: 0.95rem;">
+                يتم حفظ ساعاتك، وحالة المؤقت، والترتيب ونقاط الشرف داخل المتصفح باستخدام localStorage حتى لا تضيع البيانات عند التحديث.
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'student-pro-study-zone-v2';
+    const WORK_DURATION = 25 * 60;
+    const QUICK_CHALLENGE_DURATION = 15 * 60;
+
+    const sassyQuotes = [
+      'Bestie 1 بدأ يتقدم، هل ستقبل الهزيمة؟',
+      'الدراسة تجعل العقل أجمل، حتى لو كان عقلاً فارغاً.',
+      'السباق ليس مع Bestie 2 فقط، بل مع كسلك أيضاً.',
+      'أنت لست متأخراً، أنت فقط تعمل بنظام الدقائق الأخيرة.',
+      'Bestie 2 يظن نفسه في أمان، وهذا خطأ تكتيكي.',
+      'كل دقيقة دراسة تكتب سطراً جديداً في قصة فخامتك.',
+      'العقل يحتاج تمريناً، تماماً مثل زر الإيقاف الذي تتجاهله.',
+      'إذا ضحكت على المؤقت، فالمؤقت سيضحك أخيراً على نتائجك.',
+      'أنت تجمع ساعات؟ جميل. المتصدرون يجمعون أعذاراً، وهذا فرق مهم.',
+      'الانضباط يربح، والباقي مجرد مؤثرات صوتية.'
+    ];
+
+    const rankTitles = [
+      { minHours: 10, title: 'عبقري زمانه' },
+      { minHours: 5, title: 'وحش الدراسة' },
+      { minHours: 1, title: 'طالب مبتدئ' },
+      { minHours: 0, title: 'طالب قيد التكوين' }
+    ];
+
+    const defaultState = {
+      yourHours: 0,
+      bestie1Hours: 12.5,
+      bestie2Hours: 8.75,
+      honorPoints: 0,
+      timer: {
+        mode: 'pomodoro',
+        duration: WORK_DURATION,
+        remaining: WORK_DURATION,
+        running: false,
+        endAt: null
+      }
+    };
+
+    const state = loadState();
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerStatus = document.getElementById('timerStatus');
+    const timerRing = document.getElementById('timerRing');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const leaderboardBody = document.getElementById('leaderboardBody');
+    const motivationText = document.getElementById('motivationText');
+    const rankText = document.getElementById('rankText');
+    const hoursText = document.getElementById('hoursText');
+    const honorText = document.getElementById('honorText');
+    const focusHours = document.getElementById('focusHours');
+    const gapHours = document.getElementById('gapHours');
+    const hoursInput = document.getElementById('hoursInput');
+    const addHoursBtn = document.getElementById('addHoursBtn');
+    const quickChallengeBtn = document.getElementById('quickChallengeBtn');
+    const toast = document.getElementById('toast');
+    const quickPicks = Array.from(document.querySelectorAll('.quick-pick'));
+
+    let timerInterval = null;
+    let challengeSessionActive = false;
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved) {
+          return structuredClone(defaultState);
+        }
+        return {
+          ...structuredClone(defaultState),
+          ...saved,
+          timer: {
+            ...structuredClone(defaultState.timer),
+            ...(saved.timer || {})
+          }
+        };
+      } catch (error) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState(options = {}) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (options.notify) {
+        showToast(options.message || 'تم حفظ بياناتك بنجاح على المتصفح');
+      }
+    }
+
+    function formatTime(seconds) {
+      const safe = Math.max(0, Math.floor(seconds));
+      const minutes = Math.floor(safe / 60);
+      const remainder = safe % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
+    }
+
+    function formatHours(hours) {
+      return Number(hours).toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1');
+    }
+
+    function getRankTitle(hours) {
+      const matched = rankTitles.find(rank => hours >= rank.minHours);
+      return matched ? matched.title : 'طالب قيد التكوين';
+    }
+
+    function getRandomQuote() {
+      return sassyQuotes[Math.floor(Math.random() * sassyQuotes.length)];
+    }
+
+    function showToast(message) {
+      toast.innerHTML = `<strong>تنبيه:</strong> ${message}`;
+      toast.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    function showQuote() {
+      motivationText.textContent = getRandomQuote();
+    }
+
+    function stopTimerLoop() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimerLoop() {
+      stopTimerLoop();
+      timerInterval = setInterval(tickTimer, 1000);
+    }
+
+    function getLeaderboard() {
+      const players = [
+        { name: 'أنت', hours: state.yourHours, isYou: true, avatar: 'YO' },
+        { name: 'Bestie 1', hours: state.bestie1Hours, avatar: 'B1' },
+        { name: 'Bestie 2', hours: state.bestie2Hours, avatar: 'B2' }
+      ];
+
+      return players.sort((a, b) => b.hours - a.hours);
+    }
+
+    function getRank() {
+      const leaderboard = getLeaderboard();
+      return leaderboard.findIndex(player => player.isYou) + 1;
+    }
+
+    function getTopGap() {
+      const leaderboard = getLeaderboard();
+      const topHours = leaderboard[0]?.hours ?? 0;
+      return Math.max(0, topHours - state.yourHours);
+    }
+
+    function renderLeaderboard() {
+      const leaderboard = getLeaderboard();
+      leaderboardBody.innerHTML = leaderboard.map((player, index) => {
+        const isYou = player.isYou;
+        const avatarClass = index === 0 ? 'gold' : player.name === 'Bestie 1' ? 'alt' : '';
+        const rankTitle = isYou ? getRankTitle(player.hours) : '';
+        return `
+          <tr class="${isYou ? 'you-row' : ''}">
+            <td data-label="الترتيب"><span class="rank-badge">${index + 1}</span></td>
+            <td data-label="الاسم">
+              <div class="player-cell">
+                <div class="avatar ${avatarClass}">${player.avatar}</div>
+                <div>
+                  <div>${player.name}${isYou ? ' <span style="color: var(--accent-2); font-weight: 700;">(أنت)</span>' : ''}${isYou ? ` <span class="rank-pill">${rankTitle}</span>` : ''}</div>
+                  <div style="color: var(--muted); font-size: 0.82rem;">${isYou ? 'نشط الآن' : 'صديق افتراضي'}</div>
+                </div>
+              </div>
+            </td>
+            <td data-label="الساعات">${formatHours(player.hours)} ساعة</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderStats() {
+      const rank = getRank();
+      const gap = getTopGap();
+      const formattedHours = formatHours(state.yourHours);
+
+      hoursText.textContent = `ساعاتك: ${formattedHours}`;
+      focusHours.textContent = formattedHours;
+      rankText.textContent = `ترتيبك الحالي: ${rank} · ${getRankTitle(state.yourHours)}`;
+      gapHours.textContent = gap === 0 ? '0.0' : formatHours(gap);
+      honorText.textContent = `نقطة الشرف: ${state.honorPoints}`;
+    }
+
+    function renderTimer() {
+      const duration = state.timer.duration || WORK_DURATION;
+      const liveRemaining = state.timer.running && state.timer.endAt
+        ? Math.max(0, Math.ceil((state.timer.endAt - Date.now()) / 1000))
+        : Math.max(0, Math.floor(state.timer.remaining));
+      const remaining = liveRemaining;
+      const progress = ((duration - remaining) / duration) * 100;
+      timerDisplay.textContent = formatTime(remaining);
+      timerRing.style.setProperty('--progress', `${Math.min(100, Math.max(0, progress))}%`);
+
+      if (state.timer.running) {
+        timerStatus.textContent = state.timer.mode === 'challenge' ? 'تحدي 15 دقيقة يعمل الآن' : 'المؤقت يعمل الآن';
+      } else if (remaining === 0) {
+        timerStatus.textContent = state.timer.mode === 'challenge' ? 'تمت مهمة التحدي' : 'انتهى الوقت، خذ استراحة صغيرة';
+      } else {
+        timerStatus.textContent = state.timer.mode === 'challenge' ? 'جاهز لتحدي سريع' : 'جاهز للانطلاق';
+      }
+    }
+
+    function startTimer(duration = WORK_DURATION, mode = 'pomodoro') {
+      if (state.timer.running) {
+        showToast('المؤقت يعمل بالفعل.');
+        return;
+      }
+
+      state.timer.mode = mode;
+      state.timer.duration = duration;
+      state.timer.remaining = duration;
+      state.timer.running = true;
+      state.timer.endAt = Date.now() + duration * 1000;
+      saveState();
+      renderTimer();
+
+      startTimerLoop();
+
+      showToast(mode === 'challenge' ? 'بدأ تحدي 15 دقيقة. لا تغلق الصفحة.' : 'بدأت الجلسة. خل التركيز يشتغل.');
+    }
+
+    function completeChallengeIfEligible() {
+      if (state.timer.mode !== 'challenge' || !challengeSessionActive) {
+        state.timer.mode = 'pomodoro';
+        state.timer.duration = WORK_DURATION;
+        state.timer.remaining = WORK_DURATION;
+        saveState();
+        return;
+      }
+
+      state.honorPoints += 1;
+      state.timer.mode = 'pomodoro';
+      state.timer.duration = WORK_DURATION;
+      state.timer.remaining = WORK_DURATION;
+      challengeSessionActive = false;
+      renderStats();
+      showToast('أحسنت، ربحت نقطة شرف إضافية. تم حفظ بياناتك بنجاح على المتصفح');
+      saveState();
+    }
+
+    function tickTimer() {
+      if (!state.timer.running) {
+        return;
+      }
+
+      const now = Date.now();
+      const remaining = Math.max(0, Math.ceil((state.timer.endAt - now) / 1000));
+      state.timer.remaining = remaining;
+
+      if (remaining <= 0) {
+        state.timer.running = false;
+        const finishedMode = state.timer.mode;
+        state.timer.endAt = null;
+        stopTimerLoop();
+        if (finishedMode === 'challenge') {
+          completeChallengeIfEligible();
+        } else {
+          state.timer.mode = 'pomodoro';
+          state.timer.duration = WORK_DURATION;
+          state.timer.remaining = WORK_DURATION;
+          saveState();
+        }
+        renderTimer();
+        if (finishedMode !== 'challenge') {
+          showToast('انتهت الجلسة. ممتاز، خذ نفس عميق وابدأ الجولة التالية.');
+        }
+        return;
+      }
+
+      renderTimer();
+      saveState();
+    }
+
+    function pauseTimer() {
+      if (!state.timer.running) {
+        showToast('المؤقت متوقف بالفعل.');
+        return;
+      }
+
+      state.timer.remaining = Math.max(0, Math.ceil((state.timer.endAt - Date.now()) / 1000));
+      state.timer.running = false;
+      state.timer.endAt = null;
+      stopTimerLoop();
+      challengeSessionActive = false;
+      saveState();
+      renderTimer();
+      showToast('تم الإيقاف مؤقتاً. رجع لها لما تكون جاهز.');
+    }
+
+    function resetTimer() {
+      state.timer.running = false;
+      challengeSessionActive = false;
+      state.timer.mode = 'pomodoro';
+      state.timer.endAt = null;
+      state.timer.duration = WORK_DURATION;
+      state.timer.remaining = WORK_DURATION;
+      stopTimerLoop();
+      saveState();
+      renderTimer();
+      showToast('تمت إعادة الضبط. صفحة جديدة، نفس الهدف.');
+    }
+
+    function startQuickChallenge() {
+      if (state.timer.running) {
+        showToast('أوقف الجلسة الحالية أولاً قبل بدء التحدي السريع.');
+        return;
+      }
+
+      challengeSessionActive = true;
+      startTimer(QUICK_CHALLENGE_DURATION, 'challenge');
+    }
+
+    function addHours(value) {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        showToast('أدخل قيمة صحيحة أكبر من صفر.');
+        return;
+      }
+
+      const previousHours = state.yourHours;
+      state.yourHours = Number((state.yourHours + parsed).toFixed(2));
+      renderLeaderboard();
+      renderStats();
+      showQuote();
+
+      const crossedMessages = [];
+      if (previousHours <= state.bestie2Hours && state.yourHours > state.bestie2Hours) {
+        crossedMessages.push('تهانينا! لقد تجاوزت Bestie 2');
+      }
+      if (previousHours <= state.bestie1Hours && state.yourHours > state.bestie1Hours) {
+        crossedMessages.push('تهانينا! لقد تجاوزت Bestie 1');
+      }
+
+      const finalMessage = crossedMessages.length > 0
+        ? crossedMessages.join(' و ')
+        : `تمت إضافة ${formatHours(parsed)} ساعة إلى رصيدك.`;
+
+      saveState({ notify: true, message: `${finalMessage} · تم حفظ بياناتك بنجاح على المتصفح` });
+
+      if (crossedMessages.length === 0) {
+        showToast(finalMessage);
+      }
+    }
+
+    startBtn.addEventListener('click', startTimer);
+    pauseBtn.addEventListener('click', pauseTimer);
+    resetBtn.addEventListener('click', resetTimer);
+    quickChallengeBtn.addEventListener('click', startQuickChallenge);
+    addHoursBtn.addEventListener('click', () => {
+      addHours(hoursInput.value);
+      hoursInput.value = '';
+      hoursInput.blur();
+    });
+
+    hoursInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        addHours(hoursInput.value);
+        hoursInput.value = '';
+      }
+    });
+
+    quickPicks.forEach(button => {
+      button.addEventListener('click', () => addHours(button.dataset.hours));
+    });
+
+    window.addEventListener('beforeunload', () => {
+      if (state.timer.running) {
+        state.timer.remaining = Math.max(0, Math.ceil((state.timer.endAt - Date.now()) / 1000));
+      }
+      saveState();
+    });
+
+    function resumeTimerIfNeeded() {
+      if (!state.timer.running) {
+        return;
+      }
+
+      const remaining = Math.max(0, Math.ceil((state.timer.endAt - Date.now()) / 1000));
+      state.timer.remaining = remaining;
+      if (remaining <= 0) {
+        state.timer.running = false;
+        state.timer.endAt = null;
+        if (state.timer.mode === 'challenge' && challengeSessionActive) {
+          completeChallengeIfEligible();
+        } else {
+          state.timer.mode = 'pomodoro';
+          state.timer.duration = WORK_DURATION;
+          state.timer.remaining = WORK_DURATION;
+          saveState();
+        }
+        return;
+      }
+
+      renderTimer();
+      startTimerLoop();
+    }
+
+    renderLeaderboard();
+    renderStats();
+    renderTimer();
+    showQuote();
+    resumeTimerIfNeeded();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
